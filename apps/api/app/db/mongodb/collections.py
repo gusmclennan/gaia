@@ -129,6 +129,7 @@ _COLLECTION_MAPPINGS = {
     "bot_sessions_collection": "bot_sessions",
     "e2b_sandboxes_collection": "e2b_sandboxes",
     "e2b_warm_pool_collection": "e2b_warm_pool",
+    "browser_profiles_collection": "browser_profiles",
     # Legacy: kept ONLY so the one-shot migration script (scripts/
     # migrate_vfs_to_juicefs.py) can read pre-cutover data. Drop after
     # the migration has been run successfully in production.
