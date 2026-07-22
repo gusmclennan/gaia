@@ -687,6 +687,48 @@ MICROSOFT_TEAMS_CONTENT = IntegrationContent(
     ],
 )
 
+OUTLOOK_CONTENT = IntegrationContent(
+    use_cases=[
+        "Ask what's on your Outlook calendar today or this week and get a clear rundown",
+        "Schedule meetings in plain English — GAIA checks your availability first",
+        "Triage your Outlook inbox: summarise unread mail, find a thread, draft a reply",
+        "Send or draft emails from your Outlook account without leaving GAIA chat",
+        "Bring your Outlook work calendar into your morning briefing alongside your other tools",
+    ],
+    how_it_works=[
+        IntegrationHowItWorksStep(
+            title="Connect Outlook to GAIA",
+            body='Open the GAIA Marketplace, find Outlook, and click "Add to your GAIA". Authorise via Microsoft OAuth in under two minutes.',
+        ),
+        IntegrationHowItWorksStep(
+            title="Manage your calendar and mail in plain English",
+            body='Say "what meetings do I have tomorrow?" or "book 30 minutes with the design team on Thursday afternoon" or "draft a reply to the latest email from finance". GAIA handles the Microsoft Graph API.',
+        ),
+        IntegrationHowItWorksStep(
+            title="GAIA works across your calendar and other tools",
+            body="Combine Outlook with your todos, reminders, and other calendars so GAIA can build a single daily view and act on what matters.",
+        ),
+    ],
+    faqs=[
+        IntegrationFAQ(
+            question="Does GAIA work with a work or school Microsoft 365 account?",
+            answer="Yes. GAIA connects to any Microsoft account that authorises the integration, including work and school Microsoft 365 accounts, subject to your organisation's admin policies.",
+        ),
+        IntegrationFAQ(
+            question="Can GAIA send email from my Outlook account?",
+            answer="Yes. GAIA can send email directly or create a draft for you to review first. It defaults to a draft when the recipient or content was inferred rather than stated by you.",
+        ),
+        IntegrationFAQ(
+            question="Can GAIA see whether I'm free before booking a meeting?",
+            answer="Yes. GAIA checks your Outlook free/busy schedule before proposing or creating an event, so it avoids double-booking.",
+        ),
+        IntegrationFAQ(
+            question="Does GAIA read my whole mailbox?",
+            answer="GAIA only reads mail when you ask it to (to summarise, search, or reply). It acts with the permissions of your connected Microsoft account.",
+        ),
+    ],
+)
+
 ZOOM_CONTENT = IntegrationContent(
     use_cases=[
         "Schedule Zoom meetings by describing the participants and time — GAIA creates the invite",

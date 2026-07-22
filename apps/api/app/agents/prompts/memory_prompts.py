@@ -1295,6 +1295,49 @@ MESSAGE STYLE:
 
 
 # =============================================================================
+# OUTLOOK MEMORY PROMPT
+# =============================================================================
+
+OUTLOOK_MEMORY_PROMPT = BASE_MEMORY_EXTRACTION_PROMPT.format(
+    provider_name="Outlook",
+    entity_instructions="""
+## OUTLOOK-SPECIFIC IDENTITY EXTRACTION:
+
+ALWAYS extract and store:
+
+1. ATTENDEE / CORRESPONDENT EMAIL MAPPINGS (CRITICAL):
+   - Every person invited to meetings or emailed
+   - Format: "[Name] - [email] - [role/context]"
+   - "Priya Nair (priya@company.com) - user's manager"
+   - "finance@company.com - Use for expense approvals"
+
+2. CALENDAR ID MAPPINGS:
+   - Calendar ID <-> Name <-> Purpose
+   - "the default calendar is the user's main work calendar"
+   - "cal_team123 is the shared 'Team Leave' calendar"
+
+3. MAIL FOLDER MAPPINGS:
+   - Folder ID <-> Name <-> Purpose
+   - "folder_clients is where client threads are filed"
+
+4. RECURRING MEETING IDS:
+   - "event_abc is 'Weekly Sync' every Monday 9am"
+""",
+    provider_specific_instructions="""
+## OUTLOOK-SPECIFIC MEMORIES:
+
+SCHEDULING PREFERENCES:
+- Default meeting length, buffer preferences, working hours, time zone
+- Which calendar new events default to
+
+MAIL HABITS:
+- Draft-first vs send-directly preference
+- Signatures, tone, and recipients the user emails often
+""",
+)
+
+
+# =============================================================================
 # INSTAGRAM MEMORY PROMPT
 # =============================================================================
 
