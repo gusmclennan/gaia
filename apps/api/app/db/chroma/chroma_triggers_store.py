@@ -255,7 +255,7 @@ async def initialize_chroma_triggers_store() -> ChromaStore:
         ChromaStore instance for triggers
     """
     chroma_client = await ChromaClient.get_client()
-    embeddings = await providers.aget("google_embeddings")
+    embeddings = await providers.aget("tool_embeddings")
 
     if embeddings is None:
         raise RuntimeError("Embeddings not available for triggers store")

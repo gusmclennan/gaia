@@ -67,7 +67,7 @@ class ChromaClient:
         """
         # Ensure we have the embedding function
         if embedding_function is None:
-            embedding_function = await providers.aget("google_embeddings")
+            embedding_function = await providers.aget("tool_embeddings")
 
         # If no collection name provided, return the default client
         if not collection_name:
@@ -250,7 +250,7 @@ def init_langchain_chroma():
     # Create default langchain client with no specific collection
     langchain_chroma_client = Chroma(
         client=constructor_client,
-        embedding_function=providers.get("google_embeddings"),
+        embedding_function=providers.get("tool_embeddings"),
     )
 
     return langchain_chroma_client

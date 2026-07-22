@@ -443,7 +443,7 @@ async def initialize_chroma_tools_store():
     """
     tool_registry = await get_tool_registry()
     chroma_client = await ChromaClient.get_client()
-    embeddings = await providers.aget("google_embeddings")
+    embeddings = await providers.aget("tool_embeddings")
 
     if embeddings is None:
         raise RuntimeError("Embeddings not available")
