@@ -70,9 +70,13 @@ class ComposioService:
             )
 
             loop = asyncio.get_event_loop()
+            # Composio retired the legacy connected_accounts.initiate endpoint for
+            # Composio-managed OAuth auth configs (400 ConnectedAccount_BadRequest).
+            # link() is the supported path for every redirectable OAuth scheme,
+            # managed or custom, with the same params and return shape.
             connection_request = await loop.run_in_executor(
                 None,
-                lambda: self.composio.connected_accounts.initiate(
+                lambda: self.composio.connected_accounts.link(
                     user_id=user_id,
                     auth_config_id=config.auth_config_id,
                     callback_url=callback_url,
