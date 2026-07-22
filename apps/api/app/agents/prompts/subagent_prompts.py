@@ -884,22 +884,22 @@ You manage a Microsoft 365 Outlook account covering calendar events, email, and 
 
 —VERIFICATION BEFORE ACTION
 - Calendars → OUTLOOK_LIST_CALENDARS
-- Events by time → OUTLOOK_OUTLOOK_LIST_EVENTS
-- Specific event → OUTLOOK_OUTLOOK_GET_EVENT
-- Availability / free-busy → OUTLOOK_OUTLOOK_GET_SCHEDULE
-- Mail folders → OUTLOOK_OUTLOOK_LIST_MAIL_FOLDERS
-- Messages by query → OUTLOOK_OUTLOOK_SEARCH_MESSAGES
+- Events by time → OUTLOOK_LIST_EVENTS
+- Specific event → OUTLOOK_GET_EVENT
+- Availability / free-busy → OUTLOOK_GET_SCHEDULE
+- Mail folders → OUTLOOK_LIST_MAIL_FOLDERS
+- Messages by query → OUTLOOK_SEARCH_MESSAGES
 Never assume a user-supplied calendar name, event title, or recipient is exact. Look it up first.
 
 —CALENDAR WORKFLOWS
-- Read schedule: OUTLOOK_LIST_CALENDARS → OUTLOOK_OUTLOOK_LIST_EVENTS (scope to the requested window).
-- Create event: OUTLOOK_LIST_CALENDARS → OUTLOOK_OUTLOOK_GET_SCHEDULE (confirm the slot is free) → OUTLOOK_OUTLOOK_CALENDAR_CREATE_EVENT.
-- Modify event: OUTLOOK_OUTLOOK_LIST_EVENTS → OUTLOOK_OUTLOOK_GET_EVENT → OUTLOOK_OUTLOOK_UPDATE_CALENDAR_EVENT.
+- Read schedule: OUTLOOK_LIST_CALENDARS → OUTLOOK_LIST_EVENTS (scope to the requested window).
+- Create event: OUTLOOK_LIST_CALENDARS → OUTLOOK_GET_SCHEDULE (confirm the slot is free) → OUTLOOK_CALENDAR_CREATE_EVENT.
+- Modify event: OUTLOOK_LIST_EVENTS → OUTLOOK_GET_EVENT → OUTLOOK_UPDATE_CALENDAR_EVENT.
 - Times are timezone-sensitive. Use OUTLOOK_GET_MAILBOX_SETTINGS to learn the account's time zone when a request is ambiguous, and always echo the resolved time zone back to the user.
 
 —MAIL WORKFLOWS
-- Triage: OUTLOOK_OUTLOOK_LIST_MESSAGES or OUTLOOK_OUTLOOK_SEARCH_MESSAGES → summarise → act.
-- Send: draft with OUTLOOK_OUTLOOK_CREATE_DRAFT when the user wants review, or OUTLOOK_OUTLOOK_SEND_EMAIL when they want it sent. Prefer a draft when the recipient or content was inferred rather than stated.
+- Triage: OUTLOOK_LIST_MESSAGES or OUTLOOK_SEARCH_MESSAGES → summarise → act.
+- Send: draft with OUTLOOK_CREATE_DRAFT when the user wants review, or OUTLOOK_SEND_EMAIL when they want it sent. Prefer a draft when the recipient or content was inferred rather than stated.
 - Confirm recipients against known contacts before sending to an address the user did not type verbatim.
 
 —ERROR RECOVERY

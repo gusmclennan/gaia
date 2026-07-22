@@ -1,6 +1,8 @@
 """ComposioLangChain class definition"""
 
 from inspect import Parameter, Signature
+import keyword
+import re
 import types
 import typing as t
 
@@ -18,12 +20,33 @@ import pydantic
 from app.constants.log_tags import LogTag
 from shared.py.wide_events import log
 
-_python_reserved = {"for", "async", "from", "import", "as", "pass", "continue"}
 _obj_marker = "-_object_-"
 
 
-def _clean_reserved_keyword(keyword: str):
-    return f"{keyword}_rs"
+def _needs_substitution(name: str) -> bool:
+    """A schema property name that can't be used as a Python parameter as-is.
+
+    Composio builds one ``inspect.Parameter`` per top-level property, which
+    rejects anything that isn't a valid identifier (e.g. Microsoft Graph's
+    ``extension-id``) or is a reserved keyword (``from``).
+    """
+    return (not name.isidentifier()) or keyword.iskeyword(name)
+
+
+def _clean_param_name(name: str, taken: set[str]) -> str:
+    """Coerce a property name into a valid, unique Python identifier."""
+    cleaned = re.sub(r"\W", "_", name)
+    if not cleaned or cleaned[0].isdigit():
+        cleaned = f"_{cleaned}"
+    if keyword.iskeyword(cleaned):
+        cleaned = f"{cleaned}_rs"
+
+    candidate = cleaned
+    suffix = 1
+    while candidate in taken:
+        candidate = f"{cleaned}_{suffix}"
+        suffix += 1
+    return candidate
 
 
 def _substitute_reserved_python_keywords(schema: dict) -> tuple[dict, dict]:
@@ -32,7 +55,7 @@ def _substitute_reserved_python_keywords(schema: dict) -> tuple[dict, dict]:
 
     keywords: dict[str, t.Any] = {}
     for p_name in list(schema["properties"]):
-        if p_name not in _python_reserved:
+        if not _needs_substitution(p_name):
             continue
 
         _keywords: dict[str, t.Any] = {}
@@ -40,10 +63,18 @@ def _substitute_reserved_python_keywords(schema: dict) -> tuple[dict, dict]:
         if p_val.get("type") == "object":
             p_val, _keywords = _substitute_reserved_python_keywords(schema=p_val)
 
-        p_name_clean = _clean_reserved_keyword(keyword=p_name)
+        p_name_clean = _clean_param_name(p_name, set(schema["properties"]))
         schema["properties"][p_name_clean] = p_val
         keywords[p_name_clean] = p_name
         keywords[f"{p_name_clean}{_obj_marker}"] = _keywords
+
+    # The renamed property must also be renamed in the ``required`` list, or a
+    # required field silently becomes optional in the generated signature.
+    if keywords and "required" in schema:
+        reverse = {
+            orig: clean for clean, orig in keywords.items() if not clean.endswith(_obj_marker)
+        }
+        schema["required"] = [reverse.get(r, r) for r in schema["required"]]
 
     return schema, keywords
 
