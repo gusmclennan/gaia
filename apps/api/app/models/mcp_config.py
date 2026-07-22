@@ -1,9 +1,10 @@
 """MCP configuration models (Pydantic)."""
 
-from typing import Literal
+import os
+from typing import Any, Literal
 
 from mcp.shared.auth import OAuthMetadata, ProtectedResourceMetadata
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 
 class OAuthDiscovery(BaseModel):
@@ -52,11 +53,27 @@ class OAuthScope(BaseModel):
 
 
 class ComposioConfig(BaseModel):
-    """Configuration for Composio integration."""
+    """Configuration for Composio integration.
+
+    ``auth_config_id`` may be overridden per-toolkit via a
+    ``COMPOSIO_AUTH_CONFIG_<TOOLKIT>`` environment variable (e.g.
+    ``COMPOSIO_AUTH_CONFIG_GMAIL``). Self-hosted deployments use this to point at
+    auth configs created in their own Composio account; the baked-in defaults
+    belong to GAIA's hosted tenant and 404 for anyone else.
+    """
 
     auth_config_id: str
     toolkit: str
     toolkit_version: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _apply_env_override(cls, data: Any) -> Any:
+        if isinstance(data, dict) and (toolkit := data.get("toolkit")):
+            override = os.environ.get(f"COMPOSIO_AUTH_CONFIG_{toolkit.upper()}")
+            if override:
+                data["auth_config_id"] = override
+        return data
 
 
 class SubAgentConfig(BaseModel):
